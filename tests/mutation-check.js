@@ -727,20 +727,78 @@ const MUTATIONS = [
     tag: 'compass',
   },
   {
+    // Guarded twice: L() picks Norte, and the page's Spanish pass also rewrites the
+    // badge's title and aria-label from ES's "North": "Norte" (translateAttrs does not
+    // honour data-no-es). Breaking one alone changes nothing on screen -- it MISSED,
+    // 10/19 -- so this breaks both.
     name: 'leave the arrow saying North on a Spanish screen',
-    find: 'var label = L("North", "Norte");',
-    replace: 'var label = "North";',
+    edits: [
+      { find: 'var label = L("North", "Norte");', replace: 'var label = "North";' },
+      { find: '  "North": "Norte", "Middle": "Centro",', replace: '  "Middle": "Centro",' },
+    ],
     caughtBy: 'Norte in Spanish',
     tag: 'compass',
+  },
+  // The zero picture (10/19/26): a window of the site map at each bed's tape zero.
+  {
+    name: 'leave the zero picture out of Tape it out',
+    find: 'zeroPicHTML(b.bed) + st.rows.map(row).join("");',
+    replace: 'st.rows.map(row).join("");',
+    caughtBy: 'with Tape it out has a zero picture',
+    tag: 'zero',
+  },
+  {
+    name: 'ring the far end of the tape instead of the zero',
+    find: '\'<circle class="zero-ring" cx="\' + m.z[0] + \'" cy="\' + m.z[1]',
+    replace: '\'<circle class="zero-ring" cx="\' + m.b[0] + \'" cy="\' + m.b[1]',
+    caughtBy: 'ring sits on the zero worked out on paper',
+    tag: 'zero',
+  },
+  {
+    name: 'draw the tape line mirrored through the zero',
+    find: '\'" x2="\' + m.b[0] +\n      \'" y2="\' + m.b[1] + \'" stroke="\'',
+    replace: '\'" x2="\' + (2 * m.z[0] - m.b[0]) +\n      \'" y2="\' + (2 * m.z[1] - m.b[1]) + \'" stroke="\'',
+    caughtBy: 'runs the way the rows say',
+    tag: 'zero',
+  },
+  {
+    name: "shift WSRCC bed 7's zero 20 px off its corner post",
+    find: '"B07":{"z":[238.7,531.2]',
+    replace: '"B07":{"z":[258.7,531.2]',
+    caughtBy: 'ring sits on the zero worked out on paper',
+    tag: 'zero',
+  },
+  {
+    name: 'open the whole map from a zero picture without the mark',
+    find: '  if(zm) out.push(zeroMarkSVG(zm, 60));\n',
+    replace: '',
+    caughtBy: 'opens the whole site map with the same mark',
+    tag: 'zero',
+  },
+  {
+    name: 'keep a zero mark on a map opened from the site map itself',
+    find: 'lightboxZero = src ? (zero || null) : null;',
+    replace: 'lightboxZero = src ? (zero || lightboxZero) : lightboxZero;',
+    caughtBy: 'opens the whole site map with the same mark',
+    tag: 'zero',
+  },
+  {
+    name: 'show the zero caption in Spanish on an English screen',
+    find: 'L("Where the tape starts. Tap for the whole site map.",',
+    replace: '("Where the tape starts. Tap for the whole site map.",',
+    caughtBy: 'says what it is in Spanish',
+    tag: 'zero',
   },
 ];
 
 // MUTATE_ONLY=<text> runs just the mutations whose name contains it -- the
 // whole list is ~40 runs of the full suite, over half an hour. Use it while
 // working; run the whole thing before calling a change done.
+// Several at once with "|": MUTATE_ONLY="compass|zero|stakes".
 if (process.env.MUTATE_ONLY) {
-  const keep = MUTATIONS.filter((m) => m.name.includes(process.env.MUTATE_ONLY) ||
-    (m.tag && m.tag.includes(process.env.MUTATE_ONLY)));
+  const wants = process.env.MUTATE_ONLY.split('|').filter(Boolean);
+  const keep = MUTATIONS.filter((m) => wants.some((w) => m.name.includes(w) ||
+    (m.tag && m.tag.includes(w))));
   MUTATIONS.length = 0;
   keep.forEach((m) => MUTATIONS.push(m));
 }

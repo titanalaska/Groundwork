@@ -714,6 +714,13 @@
   .map-title{display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .map-title .north-badge,
   .lb-bar .north-badge{position:static;flex-shrink:0;width:32px;height:32px;box-shadow:none;}
+  /* The zero picture (zeroPicHTML): a window of the site map around the bed's tape
+     zero, right under the Zero line, so the words and the spot read together. */
+  .zero-pic{display:block;margin:2px 14px 8px;border:1px solid var(--line);
+    border-radius:8px;overflow:hidden;background:var(--bg);text-decoration:none;}
+  .zero-pic svg{display:block;width:100%;height:auto;}
+  .zero-cap{display:block;padding:5px 9px;font-size:0.76rem;color:var(--ink-soft);
+    border-top:1px solid var(--line);}
   /* Tape it out. Numbers big and tabular -- read with a tape in one hand. */
   .tape-zero{padding:9px 14px;border-top:1px solid var(--line);font-size:0.84rem;}
   .tape-zero span{color:var(--ink-soft);}
@@ -2633,6 +2640,62 @@ function feetIn(ft){
   return Math.floor(inch / 12) + "′ " + (inch % 12) + "″";
 }
 
+// ---- the zero picture ---------------------------------------------------------
+// Matt, 10/18/26: "highlight where I'm supposed to measure from ... I have a description
+// of where it says to do it from, but it's not always understandable as what it is." And
+// 10/19, of a ring on the bed's own picture vs. a picture of the spot: "a small picture of
+// the location of the measuring spot." 19 of WSRCC's 30 zeros are not on their bed's own
+// picture -- a corner post 100+ ft away -- so this is a window of the SITE MAP, which
+// every phone that saved the job offline already has. The distances are not touched:
+// ZERO_MARKS holds the one zero each bed's rows were measured from (tools/zero-marks.py).
+var ZERO_INK = "#e6007e";   // hot pink: on no job's palette, so it never reads as a plant
+
+// One drawing for the small picture and the full map, in site-map pixels: the tape line
+// from a to b, an arrowhead on each end the tape runs to, and a ring on the zero with a
+// "0" beside it. White under every stroke so it reads over any plan; strokes keep their
+// screen width at any zoom. The ring is open -- the post or corner it marks stays visible.
+function zeroMarkSVG(m, r){
+  function line(cls, w, col){
+    return '<line class="' + cls + '" x1="' + m.a[0] + '" y1="' + m.a[1] + '" x2="' + m.b[0] +
+      '" y2="' + m.b[1] + '" stroke="' + col + '" stroke-width="' + w +
+      '" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+  }
+  function head(e){   // at a drawn end, pointing away from the zero; none at the zero itself
+    var dx = e[0] - m.z[0], dy = e[1] - m.z[1], L = Math.hypot(dx, dy);
+    if(L < 1) return "";
+    var ux = dx / L, uy = dy / L, h = r * 1.4, w = h * 0.6;
+    var pts = [e, [e[0] - ux * h - uy * w, e[1] - uy * h + ux * w],
+                  [e[0] - ux * h + uy * w, e[1] - uy * h - ux * w]];
+    return '<polygon class="zero-head" points="' + pts.map(function(p){
+      return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") + '" fill="' + ZERO_INK +
+      '" stroke="#ffffff" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+  }
+  return line("zero-halo", 9, "#ffffff") + line("zero-tape", 4, ZERO_INK) + head(m.a) + head(m.b) +
+    '<circle cx="' + m.z[0] + '" cy="' + m.z[1] + '" r="' + r + '" fill="none" stroke="#ffffff"' +
+      ' stroke-width="10" vector-effect="non-scaling-stroke"/>' +
+    '<circle class="zero-ring" cx="' + m.z[0] + '" cy="' + m.z[1] + '" r="' + r + '" fill="none"' +
+      ' stroke="' + ZERO_INK + '" stroke-width="5" vector-effect="non-scaling-stroke"/>' +
+    '<text x="' + (m.z[0] + r * 1.15) + '" y="' + (m.z[1] - r * 1.15) + '" font-size="' + (r * 1.5) +
+      '" font-weight="700" font-family="Arial, Helvetica, sans-serif" fill="' + ZERO_INK +
+      '" stroke="#ffffff" stroke-width="3" paint-order="stroke" vector-effect="non-scaling-stroke"' +
+      ' dominant-baseline="central">0</text>';
+}
+
+// Right under the Zero line. A tap opens the whole site map with the same mark on it.
+function zeroPicHTML(bedId){
+  var m = ZERO_MARKS[currentJob] && ZERO_MARKS[currentJob][bedId];
+  if(!m) return "";
+  return '<a class="zero-pic" href="' + BED_IMG + 'site-map.jpg" data-lb="1" data-zero="' + bedId +
+      '" data-title="' + L("Zero", "Cero") + " — " + L("bed ", "cama ") + bedId.replace(/^B0*/, "") + '">' +
+    '<svg viewBox="' + m.box.join(" ") + '" role="img" aria-label="' +
+      L("Site map around this bed's zero", "Mapa del sitio alrededor del cero de esta cama") + '">' +
+      '<image href="' + BED_IMG + 'site-map.jpg" x="0" y="0" width="' + MAP_PLAN[0] + '" height="' +
+        MAP_PLAN[1] + '" preserveAspectRatio="none"/>' +
+      zeroMarkSVG(m, m.box[2] * 0.03) + "</svg>" +
+    '<span class="zero-cap">' + L("Where the tape starts. Tap for the whole site map.",
+      "Dónde empieza la cinta. Toca para ver todo el mapa del sitio.") + "</span></a>";
+}
+
 // "Tape it out": every tree and lilac in this bed as a distance along the fence
 // from a hard zero, and a distance off it. Field ask 9/25 -- see
 // tools/wsrcc-stakes.py for where every number comes from.
@@ -2662,7 +2725,7 @@ function stakeTableHTML(b){
   var h = '<div class="sub-head">Tape it out</div>';
   if(st){
     h += '<div class="tape-zero"><span>Zero:</span> <b>' + st.ref + "</b></div>" +
-         st.rows.map(row).join("");
+         zeroPicHTML(b.bed) + st.rows.map(row).join("");
   }
   if(ex.length){
     // Home2's uncalled Birchleaf are measured off the bed's own zero; say it once.
@@ -2982,10 +3045,11 @@ function locationPanel(){
 // Standalone PWAs start with a single history entry, so a back gesture exits
 // the app. Each in-app step pushes one, and popstate walks them back.
 var lightboxSrc = null;
+var lightboxZero = null;   // the bed whose zero picture opened the full map, else null
 var restoring = false;
 
 function viewState(){
-  return {job: currentJob, view: view, lb: lightboxSrc,
+  return {job: currentJob, view: view, lb: lightboxSrc, lbZero: lightboxZero,
           lbTitle: (document.getElementById("lbTitle") || {}).textContent || "",
           scroll: window.scrollY};
 }
@@ -3054,8 +3118,9 @@ function applyZoom(){
   });
 }
 
-function showLightbox(src, title){
+function showLightbox(src, title, zero){
   lightboxSrc = src;
+  lightboxZero = src ? (zero || null) : null;
   var box = document.getElementById("lightbox");
   var img = document.getElementById("lbImg");
   if(src){
@@ -3065,7 +3130,7 @@ function showLightbox(src, title){
     // Only the site map carries bed colours; every other picture is a bed crop
     // or a plant symbol, where a ring of dots would be nonsense.
     var dots = document.getElementById("lbDots");
-    if(dots) dots.innerHTML = src.indexOf("site-map.jpg") === -1 ? "" : mapOverlaySVG();
+    if(dots) dots.innerHTML = src.indexOf("site-map.jpg") === -1 ? "" : mapOverlaySVG(lightboxZero);
     // The compass rides in the bar, not on the picture, which zooms and
     // scrolls. The map and the bed crops are the sheet; a plant symbol is not.
     var north = document.getElementById("lbNorth");
@@ -3081,9 +3146,9 @@ function showLightbox(src, title){
   }
 }
 
-function openPicture(src, title){
+function openPicture(src, title, zero){
   try{ history.replaceState(viewState(), ""); }catch(e){}
-  showLightbox(src, title);
+  showLightbox(src, title, zero);
   try{ history.pushState(viewState(), ""); }catch(e){}
 }
 
@@ -3103,7 +3168,7 @@ window.addEventListener("popstate", function(ev){
   currentJob = s.job || "h2s";
   applyJobData();
   view = s.view || "species";
-  showLightbox(s.lb || null, s.lbTitle || "");
+  showLightbox(s.lb || null, s.lbTitle || "", s.lbZero || null);
   renderAll();
   if(typeof s.scroll === "number"){
     window.scrollTo(0, s.scroll);
@@ -3116,7 +3181,8 @@ function wirePictures(root){
   root.querySelectorAll("a[data-lb]").forEach(function(a){
     a.addEventListener("click", function(ev){
       ev.preventDefault();
-      openPicture(a.getAttribute("href"), a.getAttribute("data-title") || "");
+      openPicture(a.getAttribute("href"), a.getAttribute("data-title") || "",
+                  a.getAttribute("data-zero"));
     });
   });
 }
@@ -3146,7 +3212,8 @@ function bedMapState(b){
   return "open";
 }
 
-function mapOverlaySVG(){
+// zeroBed: the bed whose zero picture opened the full map -- its mark rides on top.
+function mapOverlaySVG(zeroBed){
   var out = ['<svg class="map-dots" viewBox="0 0 ' + MAP_PLAN[0] + " " +
              MAP_PLAN[1] + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'];
   BEDS.forEach(function(b){
@@ -3160,6 +3227,8 @@ function mapOverlaySVG(){
              'text-anchor="middle" dominant-baseline="central">' +
              b.bed.replace(/^B0*/, "") + "</text>");
   });
+  var zm = zeroBed && ZERO_MARKS[currentJob] && ZERO_MARKS[currentJob][zeroBed];
+  if(zm) out.push(zeroMarkSVG(zm, 60));
   out.push("</svg>");
   return out.join("");
 }
@@ -4298,6 +4367,13 @@ var BAXTER_STAKES = {"beds":{"B03":{"ref":"East end of the Area A island curb, s
 /* BAXTER-BOULDERS:BEGIN (tools/baxter-stakes.py) */
 var BAXTER_BOULDERS = {"beds":{"B07":[{"along":40.48,"dir":"south","off":2.31,"code":"BLDR","sideText":"east of the curb"}],"B05":[{"along":24.59,"dir":"north","off":4.71,"code":"BLDR","sideText":"east of the curb"},{"along":13.83,"dir":"north","off":2.1,"code":"BLDR","sideText":"west of the curb"}],"B03":[{"along":1.07,"dir":"west","off":11.68,"code":"BLDR","sideText":"north of the curb"},{"along":9.97,"dir":"west","off":2.71,"code":"BLDR","sideText":"north of the curb"}],"B06":[{"along":11.3,"dir":"north","off":13.16,"code":"BLDR","sideText":"west of the curb"},{"along":7.96,"dir":"north","off":16.59,"code":"BLDR","sideText":"west of the curb"}]},"own":{}};
 /* BAXTER-BOULDERS:END */
+// Each bed's tape zero on its job's SITE MAP, in that map's plan frame (MAP_PLAN): z is the
+// zero, a..b the tape line, box the window the zero picture shows. Found by
+// claudes room/tools/zero-marks.py as the one zero that reproduces the rows above -- never
+// hand-edit; re-run it whenever a STAKES blob changes.
+/* ZERO-MARKS:BEGIN (tools/zero-marks.py) */
+var ZERO_MARKS = {"h2s":{"B01":{"z":[2845.4,606.3],"a":[2845.4,606.3],"b":[1736.3,598.2],"box":[1623.8,164.5,1334.1,833.8]},"B02":{"z":[3125.1,530.4],"a":[3125.1,530.4],"b":[3124.4,642.7],"box":[2873.4,417.9,540.2,337.6]},"B03":{"z":[1472.5,744.6],"a":[1472.5,744.6],"b":[1473.5,619.2],"box":[1129.4,506.4,561.2,350.8]},"B04":{"z":[3056.6,787.6],"a":[3053.0,787.6],"b":[3167.6,788.5],"box":[2870.1,600.4,481.0,300.6]},"B05":{"z":[3187.9,788.6],"a":[3187.9,788.6],"b":[3182.6,1514.8],"box":[2436.7,676.1,1522.2,951.4]},"B06":{"z":[2679.0,1136.1],"a":[2677.1,1136.1],"b":[2782.5,1136.8],"box":[2451.1,900.9,557.5,348.5]},"B07":{"z":[1870.9,1109.2],"a":[1870.9,1109.2],"b":[1871.7,994.8],"box":[1539.5,882.0,543.6,339.7]},"B08":{"z":[1323.9,754.9],"a":[1323.9,754.9],"b":[1319.8,1318.0],"box":[677.7,642.4,1260.9,788.1]},"B09":{"z":[1960.6,1120.6],"a":[1960.6,1120.6],"b":[1955.8,1769.3],"box":[1356.3,1008.1,1397.9,873.7]},"B10":{"z":[2543.7,1221.0],"a":[2543.7,1221.0],"b":[2542.3,1422.1],"box":[2217.4,1108.5,682.2,426.4]},"B11":{"z":[2543.7,1221.0],"a":[2543.7,1221.0],"b":[2337.5,1219.5],"box":[2215.6,1071.2,450.0,281.2]},"B12":{"z":[2313.1,1223.0],"a":[2313.1,1223.0],"b":[2567.0,1220.8],"box":[2200.6,1067.4,478.9,299.3]},"B13":{"z":[2822.9,1463.4],"a":[2822.9,1463.4],"b":[2821.2,1696.7],"box":[2426.7,1350.9,733.3,458.3]},"B14":{"z":[1314.0,2112.4],"a":[1314.0,2112.4],"b":[1318.6,1478.0],"box":[616.2,1365.2,1375.4,859.6]},"B15":{"z":[3187.9,788.6],"a":[3187.9,788.6],"b":[3179.4,1954.9],"box":[1786.6,676.1,2226.4,1391.5]},"B17":{"z":[1801.0,2444.6],"a":[1801.0,2444.6],"b":[1806.3,1700.6],"box":[1097.8,1588.1,1550.4,969.0]},"B18":{"z":[1956.2,1713.0],"a":[1956.2,1713.0],"b":[1832.6,1712.1],"box":[1669.4,1576.8,450.0,281.2]},"B19":{"z":[1984.4,1898.9],"a":[1984.4,1898.9],"b":[1980.3,1761.5],"box":[1694.4,1647.8,581.8,363.6]},"B21":{"z":[1323.9,754.9],"a":[1323.9,754.9],"b":[1313.4,2201.2],"box":[0,642.4,2674.1,1671.3]},"B23":{"z":[1452.7,2113.4],"a":[1452.7,2113.4],"b":[1328.1,2112.5],"box":[1165.4,1995.9,450.0,281.2]},"B24":{"z":[3172.0,2971.1],"a":[3172.0,2971.1],"b":[3178.4,2097.3],"box":[2254.9,1984.8,1758.1,1098.8]},"B25":{"z":[1979.3,2079.7],"a":[1979.3,2079.7],"b":[1976.8,2420.6],"box":[1513.0,1967.2,905.4,565.9]},"B27":{"z":[1901.7,2217.5],"a":[1901.7,2217.5],"b":[1900.5,2390.5],"box":[1538.3,2105.0,636.8,398.0]},"B28":{"z":[1947.1,2985.8],"a":[1947.1,2985.8],"b":[1951.2,2426.0],"box":[1352.9,2313.5,1255.5,784.7]},"B29":{"z":[1901.7,2217.5],"a":[1901.7,2217.5],"b":[1901.2,2292.0],"box":[1648.5,2105.0,479.2,299.5]},"B30":{"z":[2490.6,2698.1],"a":[2490.6,2698.1],"b":[2488.1,2495.8],"box":[2184.5,2382.5,685.0,428.1]},"B31":{"z":[3172.0,2971.1],"a":[3172.0,2971.1],"b":[3175.0,2555.0],"box":[2678.0,2442.5,1025.9,641.2]},"B32":{"z":[2492.0,2513.5],"a":[2492.0,2513.5],"b":[2491.9,2532.2],"box":[2275.7,2382.3,450.0,281.2]},"B33":{"z":[1307.5,3012.4],"a":[1307.5,3012.4],"b":[1310.2,2643.7],"box":[816.5,2531.0,950.2,593.9]},"B34":{"z":[2529.3,2724.9],"a":[2529.6,2680.1],"b":[2527.0,3024.3],"box":[2068.5,2567.5,911.2,569.5]},"B35":{"z":[2250.9,2993.6],"a":[2250.9,2993.6],"b":[1997.4,2996.0],"box":[1857.9,2801.0,532.4,332.7]},"B36":{"z":[2662.0,2967.5],"a":[2662.0,2967.5],"b":[2661.1,3097.7],"box":[2433.5,2855.0,568.4,355.2]},"B37":{"z":[3040.8,2970.3],"a":[3040.8,2970.3],"b":[3208.2,2971.4],"box":[2742.3,2802.4,764.4,477.8]},"B38":{"z":[1947.1,2985.8],"a":[1947.1,2985.8],"b":[1738.9,2984.3],"box":[1519.3,2871.8,646.7,404.2]},"B39":{"z":[1984.3,3031.0],"a":[1984.3,3031.0],"b":[1984.4,3013.5],"box":[1767.3,2881.6,450.0,281.2]},"B40":{"z":[1438.7,3013.4],"a":[1438.7,3013.4],"b":[1272.3,3012.1],"box":[1038.3,2853.5,633.8,396.1]},"B41":{"z":[1984.0,3068.5],"a":[1984.0,3068.5],"b":[2177.7,3070.0],"box":[1785.5,2908.4,590.8,369.2]},"B42":{"z":[2661.3,3073.9],"a":[2661.3,3073.9],"b":[2545.8,3073.0],"box":[2369.7,2960.5,467.1,291.9]},"B43":{"z":[2617.9,3177.9],"a":[2617.9,3177.9],"b":[2372.0,3177.1],"box":[2245.5,2978.6,498.8,311.8]}},"wsrcc":{"B02":{"z":[567.7,530.8],"a":[282.6,531.8],"b":[567.7,530.8],"box":[179.4,419.0,491.6,307.2]},"B03":{"z":[567.7,530.8],"a":[267.6,531.8],"b":[567.7,530.8],"box":[164.4,363.2,506.5,316.6]},"B04":{"z":[3560.3,556.3],"a":[3560.3,556.3],"b":[3560.5,586.8],"box":[3359.5,442.5,412.8,258.0]},"B05":{"z":[2408.8,524.7],"a":[812.9,530.0],"b":[2408.8,524.7],"box":[709.7,0,1802.2,1126.4]},"B06":{"z":[3560.3,520.9],"a":[2485.3,524.5],"b":[3569.3,520.9],"box":[2382.1,107.4,1290.4,806.5]},"B07":{"z":[238.7,531.2],"a":[238.7,531.2],"b":[240.7,861.2],"box":[0,428.1,858.2,536.4]},"B09":{"z":[3560.3,556.3],"a":[3560.3,556.3],"b":[3562.1,802.2],"box":[3208.0,453.1,723.7,452.3]},"B10":{"z":[3560.3,556.3],"a":[3560.3,556.3],"b":[3562.9,926.0],"box":[3092.2,453.1,921.8,576.2]},"B11":{"z":[238.7,531.2],"a":[238.7,531.2],"b":[243.7,1370.0],"box":[0,428.1,1672.2,1045.1]},"B12":{"z":[3568.0,1652.2],"a":[3563.8,1049.8],"b":[3568.0,1652.2],"box":[2719.9,946.6,1294.1,808.8]},"B14":{"z":[3568.0,1652.2],"a":[3566.4,1421.3],"b":[3568.0,1652.2],"box":[3225.7,1318.2,699.6,437.3]},"B15":{"z":[250.8,2575.0],"a":[244.7,1535.3],"b":[250.8,2575.0],"box":[0,1432.0,1993.9,1246.2]},"B16":{"z":[250.8,2575.0],"a":[246.6,1865.7],"b":[250.8,2575.0],"box":[0,1762.5,1465.2,915.7]},"B19":{"z":[2413.2,1618.0],"a":[2151.5,1618.0],"b":[2413.2,1618.0],"box":[2048.2,1471.4,468.1,292.6]},"B24":{"z":[3569.6,1879.6],"a":[3569.6,1879.6],"b":[3570.1,1948.8],"box":[3368.1,1776.4,440.9,275.6]},"B25":{"z":[250.8,2575.0],"a":[247.5,2015.1],"b":[250.8,2575.0],"box":[0,1911.9,1226.1,766.3]},"B26":{"z":[3574.4,2571.0],"a":[3571.1,2086.4],"b":[3574.4,2571.0],"box":[2908.4,1983.2,1105.6,691.0]},"B27":{"z":[250.8,2575.0],"a":[249.2,2290.3],"b":[250.8,2575.0],"box":[0,2187.0,785.8,491.2]},"B31":{"z":[249.4,2582.0],"a":[249.4,2582.0],"b":[561.0,2581.0],"box":[146.2,2409.8,518.0,323.8]},"B32":{"z":[249.4,2582.0],"a":[249.4,2582.0],"b":[836.2,2580.1],"box":[146.2,2323.3,793.2,495.7]},"B33":{"z":[249.4,2582.0],"a":[249.4,2582.0],"b":[1111.4,2579.1],"box":[146.2,2236.9,1068.4,667.7]},"B34":{"z":[249.4,2582.0],"a":[249.4,2582.0],"b":[1386.5,2578.2],"box":[146.2,2104.3,1343.6,839.7]},"B35":{"z":[249.4,2582.0],"a":[249.4,2582.0],"b":[1661.7,2577.3],"box":[146.2,1932.3,1618.7,1011.7]},"B36":{"z":[249.4,2582.0],"a":[249.4,2582.0],"b":[1936.9,2576.4],"box":[146.2,1760.3,1893.9,1183.7]},"B37":{"z":[3574.4,2571.0],"a":[2074.5,2575.9],"b":[3574.4,2571.0],"box":[1971.3,1877.5,1706.3,1066.5]},"B38":{"z":[3574.4,2571.0],"a":[2349.7,2575.0],"b":[3574.4,2571.0],"box":[2246.5,2049.5,1431.2,894.5]},"B39":{"z":[3574.4,2571.0],"a":[2624.9,2574.1],"b":[3574.4,2571.0],"box":[2521.7,2202.8,1156.0,722.5]},"B40":{"z":[3574.4,2571.0],"a":[2900.0,2573.2],"b":[3574.4,2571.0],"box":[2796.8,2287.9,880.8,550.5]},"B41":{"z":[3574.4,2571.0],"a":[3175.2,2572.3],"b":[3574.4,2571.0],"box":[3072.0,2372.9,605.6,378.5]},"B42":{"z":[3574.4,2571.0],"a":[3574.2,2529.9],"b":[3574.4,2571.0],"box":[3389.1,2421.4,412.8,258.0]}},"baxter":{"B03":{"z":[2880.3,805.1],"a":[2880.3,805.1],"b":[2756.0,805.5],"box":[2647.5,667.7,341.1,213.2]},"B04":{"z":[1993.2,922.4],"a":[1993.2,922.4],"b":[1885.6,860.0],"box":[1696.6,784.6,475.5,297.2]},"B05":{"z":[2789.0,1066.7],"a":[2789.0,1066.7],"b":[2859.3,977.4],"box":[2649.1,902.0,384.2,240.1]},"B06":{"z":[2141.7,1044.8],"a":[2141.7,1044.8],"b":[2141.6,988.6],"box":[1919.4,913.2,331.2,207.0]},"B07":{"z":[3362.2,889.0],"a":[3362.2,889.0],"b":[3362.2,1530.2],"box":[2744.3,813.6,1267.1,792.0]},"B08":{"z":[1966.4,1252.4],"a":[1966.3,1181.3],"b":[1966.5,1397.3],"box":[1624.4,1105.9,587.0,366.9]},"B09":{"z":[2396.5,1463.5],"a":[2206.8,1463.7],"b":[2487.7,1463.3],"box":[2131.4,1350.1,431.8,269.9]},"B10":{"z":[2396.0,1251.9],"a":[2395.7,1135.4],"b":[2396.2,1341.9],"box":[2017.3,1060.0,572.0,357.5]},"B11":{"z":[2825.7,1251.4],"a":[2825.5,1144.9],"b":[2826.0,1351.5],"box":[2447.2,1069.5,572.1,357.6]}}};
+/* ZERO-MARKS:END */
 /* BAXTER-REV:BEGIN (tools/baxter-rev-inject.py) */
 // Matt, 10/7/26: B01 and B02 are deducted by the signed-off revision; four fence runs
 // are added. Lengths are measured on the vector sheet (tools/baxter-rev-fences.py).
