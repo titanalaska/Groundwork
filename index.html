@@ -697,7 +697,23 @@
     font-weight:700;font-size:1.0rem;font-variant-numeric:tabular-nums;
   }
   .zone.done .bed-no{background:var(--on-green);color:var(--green);}
-  .bed-pic{border-top:1px solid var(--line);background:var(--bg);}
+  .bed-pic{border-top:1px solid var(--line);background:var(--bg);position:relative;}
+  /* The compass badge (northBadgeHTML): a white disc so it reads over any
+     plan, in the picture's top-right corner. Taps go through to the picture,
+     and it goes when the picture does -- imgOrNothing() removes a missing
+     one, and an arrow over nothing would point at nothing. */
+  .north-badge{
+    position:absolute;top:8px;right:8px;width:36px;height:36px;
+    border-radius:50%;background:#fff;border:1px solid #d0d0d0;
+    box-shadow:0 1px 4px rgba(0,0,0,0.35);pointer-events:none;display:block;
+  }
+  .north-badge svg{width:100%;height:100%;display:block;}
+  a:empty ~ .north-badge{display:none;}
+  /* In a bar beside the words, never over the picture: the site map's title
+     and the full-size view's top bar. */
+  .map-title{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .map-title .north-badge,
+  .lb-bar .north-badge{position:static;flex-shrink:0;width:32px;height:32px;box-shadow:none;}
   /* Tape it out. Numbers big and tabular -- read with a tape in one hand. */
   .tape-zero{padding:9px 14px;border-top:1px solid var(--line);font-size:0.84rem;}
   .tape-zero span{color:var(--ink-soft);}
@@ -1207,6 +1223,7 @@
 <div class="lightbox" id="lightbox" hidden>
   <div class="lb-bar">
     <span class="lb-title" id="lbTitle"></span>
+    <span id="lbNorth"></span>
     <span class="lb-zooms">
       <button class="lb-z" data-z="fit">Fit</button>
       <button class="lb-z" data-z="1">1&times;</button>
@@ -3049,6 +3066,10 @@ function showLightbox(src, title){
     // or a plant symbol, where a ring of dots would be nonsense.
     var dots = document.getElementById("lbDots");
     if(dots) dots.innerHTML = src.indexOf("site-map.jpg") === -1 ? "" : mapOverlaySVG();
+    // The compass rides in the bar, not on the picture, which zooms and
+    // scrolls. The map and the bed crops are the sheet; a plant symbol is not.
+    var north = document.getElementById("lbNorth");
+    if(north) north.innerHTML = src.indexOf(BED_IMG) === 0 ? northBadgeHTML() : "";
     document.getElementById("lbTitle").textContent = title || "";
     box.hidden = false;
     document.body.style.overflow = "hidden";
@@ -3141,6 +3162,26 @@ function mapOverlaySVG(){
   });
   out.push("</svg>");
   return out.join("");
+}
+
+// ---- the compass on the plan pictures ---------------------------------------
+// Matt, 10/18/26, after Bootprint got one: "groundwork needs the same compass
+// on the maps." These pictures never turn, so the arrow is fixed per job and
+// points at THAT sheet's north: a job's `north` is degrees clockwise from the
+// top of the picture to true north, read off its plan (see each job's data).
+// A job with no figure gets no arrow. Never default it to 0: a guessed "north
+// is up" on a sheet drawn turned is the exact confusion this is here to end.
+// The glyph is Bootprint's -- an N above a red/grey needle centred in a
+// 29-unit box -- so the two apps read alike.
+function northBadgeHTML(){
+  var d = JOB_DATA[currentJob];
+  if(!d || typeof d.north !== "number") return "";
+  var label = L("North", "Norte");
+  return '<span class="north-badge" role="img" aria-label="' + label + '" title="' + label + '">' +
+    '<svg viewBox="0 0 29 29" style="transform:rotate(' + d.north + 'deg)" aria-hidden="true">' +
+    '<path fill="#c0392b" d="M11.75 7.5v-6h1.4l2.7 3.8V1.5h1.4v6h-1.4l-2.7-3.8v3.8z"/>' +
+    '<path fill="#c0392b" d="M14.5 8.5l3.6 6h-7.2z"/>' +
+    '<path fill="#555555" d="M10.9 14.5h7.2l-3.6 6z"/></svg></span>';
 }
 
 function mapLegendHTML(){
@@ -4289,6 +4330,10 @@ var H2S = {beds: BEDS, species: SPECIES, spacing: SPACING, zones: ZONES,
            boulders: H2S_BOULDERS,
            // the zoom hint, inches per picture pixel: see inchesPerPixel
            zoom: {map: "1.6", crop: "1.6"},
+           // the compass (see northBadgeHTML): L102 is drawn north-up -- the
+           // parcel is square to north within 0.1 deg and the georeference
+           // fitted with no rotation
+           north: 0,
            // who settles a sheet-vs-schedule disagreement: a Corvus plan
            discContact: {en: "settle this with Peter Briggs at Corvus, 907.222.2859, before ordering to them.",
                          es: "resuélvelo con Peter Briggs en Corvus, 907.222.2859, antes de pedir con esos números."}};
@@ -4310,6 +4355,9 @@ var WSRCC = {beds: WSRCC_BEDS, species: WSRCC_SPECIES, spacing: WSRCC_SPACING,
              // crops 1500 px / 360 pt x 3.6 pt/ft = 15.0 px/ft -> 0.8 in;
              // site map 4013 px / 2100 pt x 3.6 = 6.88 px/ft -> 1.7 in
              zoom: {map: "1.7", crop: "0.8"},
+             // the compass: the raven north arrow points straight up on both
+             // planting sheets of "WSRCC Landscape Plans.pdf" (read 10/18/26)
+             north: 0,
              discContact: {en: "settle this with Peter Briggs at Corvus, 907.222.2859, before ordering to them.",
                            es: "resuélvelo con Peter Briggs en Corvus, 907.222.2859, antes de pedir con esos números."}};
 // Baxter Family Housing: seven beds off the vector bid set (10/7/26), five after
@@ -4331,6 +4379,10 @@ var BAXTER = {beds: BAXTER_BEDS, species: BAXTER_SPECIES, spacing: BAXTER_SPACIN
               //   -> 12 / 15.0 = 0.8 in; site map 4013 px / 620 pt = 6.47 px/pt
               //   x 0.7765 = 5.03 px/ft -> 12 / 5.03 = 2.4 in
               zoom: {map: "2.4", crop: "0.8"},
+              // the compass: sheet L1 is north-up, true-north arrow checked
+              // (bed-view design spec, 10/7/26); the Enhanced plan was
+              // registered to it by a pure shift, so v3 keeps that frame
+              north: 0,
               // The Boutet Company's plan; its questions (PG 7 vs 9, MP 7 vs 8,
               // Area C's tree) sit with Chris, not Corvus.
               discContact: {en: "settle this with Chris before ordering to them &mdash; the plan is The Boutet Company&#39;s, and none of it has been raised with them.",
@@ -4512,8 +4564,12 @@ function renderBeds(){
   var mapWrap = document.createElement("div");
   mapWrap.className = "map-wrap";
   mapWrap.innerHTML =
-    '<div class="map-title">' + L("Site map &mdash; all " + BEDS.length + " beds",
-      "Mapa del sitio &mdash; las " + BEDS.length + " camas") + "</div>" +
+    // The compass rides in the title bar, never on the plan: WSRCC's bed 4
+    // sits in the top-right corner, and any corner of a future sheet may hold
+    // a bed number.
+    '<div class="map-title"><span>' + L("Site map &mdash; all " + BEDS.length + " beds",
+      "Mapa del sitio &mdash; las " + BEDS.length + " camas") + "</span>" +
+      northBadgeHTML() + "</div>" +
     '<span class="map-stack">' +
       '<a href="' + BED_IMG + 'site-map.jpg" data-lb="1" data-title="Site map">' +
         imgOrNothing(BED_IMG + "site-map.jpg", "Site map with every bed numbered", "map-img") +
@@ -4657,7 +4713,7 @@ function renderBeds(){
     pic.innerHTML = '<a href="' + BED_IMG + b.bed + '.jpg" data-lb="1"' +
       ' data-title="Bed ' + b.bed.replace("B", "") + ' \u2014 ' + b.where + '">' +
       imgOrNothing(BED_IMG + b.bed + ".jpg", "Bed " + b.bed + " on the plan", "bed-img") +
-      "</a>";
+      "</a>" + northBadgeHTML();
     card.appendChild(pic);
 
     if(BED_RUNS.indexOf(b.bed) !== -1){
@@ -4668,7 +4724,7 @@ function renderBeds(){
         ' data-title="Bed ' + b.bed.replace("B", "") + ' — whole run">' +
         imgOrNothing(BED_IMG + b.bed + "-run.jpg",
           "Bed " + b.bed + " whole run on the plan", "bed-img") +
-        "</a>";
+        "</a>" + northBadgeHTML();
       card.appendChild(run);
     }
 

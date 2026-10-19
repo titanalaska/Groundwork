@@ -660,6 +660,79 @@ const MUTATIONS = [
     caughtBy: 'opens the share sheet with the install link',
     tag: 'share',
   },
+  // The compass on the plan pictures (10/18/26). Every sheet in the app is
+  // north-up, so an arrow that ignored the job's figure would pass every
+  // real job -- only the turned-sheet and no-figure tests can see that.
+  {
+    name: 'take the compass off the site map',
+    find: '"</span>" +\n      northBadgeHTML() + "</div>" +',
+    replace: '"</span></div>" +',
+    caughtBy: 'site map carries an N arrow',
+    tag: 'compass',
+  },
+  {
+    name: 'leave the bed pictures without the arrow',
+    find: '"</a>" + northBadgeHTML();\n    card.appendChild(pic);',
+    replace: '"</a>";\n    card.appendChild(pic);',
+    caughtBy: 'every bed picture carries the arrow',
+    tag: 'compass',
+  },
+  {
+    name: "draw the arrow straight up whatever the sheet's north",
+    find: "rotate(' + d.north + 'deg)",
+    replace: "rotate(0deg)",
+    caughtBy: 'turns the arrow with it',
+    tag: 'compass',
+  },
+  {
+    name: 'default a missing north to 0, so a sheet nobody read claims north is up',
+    edits: [
+      { find: 'if(!d || typeof d.north !== "number") return "";', replace: 'if(!d) return "";' },
+      { find: "rotate(' + d.north + 'deg)", replace: "rotate(' + (d.north || 0) + 'deg)" },
+    ],
+    caughtBy: 'never a guessed one',
+    tag: 'compass',
+  },
+  {
+    name: "record WSRCC's north as the plan does not read",
+    // Anchored on WSRCC's own comment: Baxter's deeper-indented line also
+    // contains this one's text.
+    find: '(read 10/18/26)\n             north: 0,\n',
+    replace: '(read 10/18/26)\n             north: 180,\n',
+    caughtBy: 'on record as read off its own plan',
+    tag: 'compass',
+  },
+  {
+    name: 'drop the arrow from the full-size view',
+    find: '    if(north) north.innerHTML = src.indexOf(BED_IMG) === 0 ? northBadgeHTML() : "";\n',
+    replace: '',
+    caughtBy: 'full-size view keeps the arrow',
+    tag: 'compass',
+  },
+  {
+    name: 'put a north arrow on a plant symbol in the full-size view',
+    find: 'src.indexOf(BED_IMG) === 0 ? northBadgeHTML() : ""',
+    replace: 'northBadgeHTML()',
+    caughtBy: 'not a plant symbol',
+    tag: 'compass',
+  },
+  {
+    name: "put the site map's arrow back on the plan's corner, over WSRCC's bed 4",
+    edits: [
+      { find: '"</span>" +\n      northBadgeHTML() + "</div>" +', replace: '"</span></div>" +' },
+      { find: '\'<span class="map-dots-wrap">\' + mapOverlaySVG() + "</span>" +\n    "</span>" +',
+        replace: '\'<span class="map-dots-wrap">\' + mapOverlaySVG() + "</span>" +\n      northBadgeHTML() +\n    "</span>" +' },
+    ],
+    caughtBy: 'never covers a bed number',
+    tag: 'compass',
+  },
+  {
+    name: 'leave the arrow saying North on a Spanish screen',
+    find: 'var label = L("North", "Norte");',
+    replace: 'var label = "North";',
+    caughtBy: 'Norte in Spanish',
+    tag: 'compass',
+  },
 ];
 
 // MUTATE_ONLY=<text> runs just the mutations whose name contains it -- the
