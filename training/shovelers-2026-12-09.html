@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shoveler training, Wednesday 12/9/26</title>
+<meta name="claude:search" content="A bilingual English and Spanish training checklist for a snow shoveling crew, for one hour in the shop and the yard. Each line has a speaker button that reads the Spanish aloud slowly. It covers the safety talk, the crew phone app, ice melt amounts, the time clock, gear, pre-trip checks, trailer hookup, tying down equipment, end-of-shift clean-up and truck care. It prints as a two-column checklist.">
+
+<style>
+  :root { --ink: #111; --muted: #555; --line: #ddd; --gold: #c9a227; --es: #0b4f8a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 18px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #fff; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  header { border-bottom: 4px solid var(--gold); padding-bottom: 8px; margin-bottom: 12px; }
+  h1 { font-size: 1.5em; margin: 0; }
+  .sub { color: var(--muted); font-size: .9em; }
+  .how { background: #f6f3e6; border-left: 4px solid var(--gold); padding: 8px 12px; font-size: .9em; margin: 12px 0; }
+  h2 { font-size: 1.15em; margin: 22px 0 6px; padding: 6px 10px; background: #111; color: #fff; border-radius: 4px; }
+  h2 small { font-weight: normal; opacity: .8; }
+  h3 { font-size: 1em; margin: 12px 0 4px; color: var(--muted); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { border-bottom: 1px solid var(--line); padding: 8px 0; }
+  .en { margin: 0; }
+  .es { margin: 2px 0 0; color: var(--es); font-weight: 600; display: flex; gap: 8px; align-items: flex-start; }
+  .es button { flex: none; font-size: 1.1em; line-height: 1; padding: 8px 10px; border: 1px solid var(--es); border-radius: 8px; background: #eef5fc; cursor: pointer; }
+  .es button:active { background: #cfe3f7; }
+  .src { display: inline-block; font-size: .72em; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 0 7px; margin-top: 3px; }
+  .do { background: #eaf6ea; border-left: 4px solid #2e7d32; }
+  .do .en::before { content: "DO IT: "; font-weight: 700; color: #2e7d32; }
+  .blank { display: inline-block; min-width: 9em; border-bottom: 2px solid #999; }
+  .check { color: #b26a00; font-weight: 600; }
+  #voice { font-size: .85em; color: #b26a00; }
+  footer { color: var(--muted); font-size: .8em; margin-top: 24px; border-top: 1px solid var(--line); padding-top: 8px; }
+  @media print {
+    body { font-size: 11.5pt; }
+    main { max-width: none; padding: 0; }
+    .how, .es button, #voice { display: none; }
+    h2 { background: none; color: #000; border-bottom: 2px solid #000; border-radius: 0; padding: 2px 0; break-after: avoid; }
+    li { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; break-inside: avoid; padding: 4px 0; }
+    li .src { grid-column: 1 / -1; margin: 0; }
+    .es { margin: 0; }
+    section { break-inside: auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Shoveler training, Wednesday 12/9/26</h1>
+  <div class="sub">With the supervisors. Shop first (about 20 min), then the yard (about 40 min).<br>
+  Prepared by Matt Walsh, 12/8/26. Sources: Matt, the Sidewalk Supervisor Storm Checklist (rev. 12/6/26), the 12/8 meeting.</div>
+</header>
+
+<div class="how">On a phone: tap 🔊 and the phone reads the Spanish slowly. Printed: English on the left, Spanish on the right, as a checklist.
+<span id="voice"></span></div>
+
+<!-- ========== SHOP ========== -->
+<section>
+<h2>1. Safety talk first <small>Plática de seguridad primero</small></h2>
+<ul>
+  <li><p class="en">Every shift starts with a short safety talk. Sign the sheet.</p>
+      <p class="es"><button>🔊</button><span>Cada turno empieza con una plática corta de seguridad. Firma la hoja.</span></p>
+      <span class="src">Storm checklist</span></li>
+  <li><p class="en">Thursday morning there is a short test on this.</p>
+      <p class="es"><button>🔊</button><span>El jueves en la mañana hay un examen corto sobre esto.</span></p>
+      <span class="src">12/8 meeting</span></li>
+</ul>
+</section>
+
+<section>
+<h2>2. Shovel Command <small>en el teléfono</small></h2>
+<ul>
+  <li><p class="en">Open Shovel Command. Tap ES at the top for Spanish. Your route is on "Esta noche".</p>
+      <p class="es"><button>🔊</button><span>Abre Shovel Command. Toca ES arriba para español. Tu ruta está en "Esta noche".</span></p>
+      <span class="src">the app</span></li>
+  <li><p class="en">At each site: tap "Llegué" (Arrived) when you get there, and "Salí" (Left) when you go.</p>
+      <p class="es"><button>🔊</button><span>En cada sitio: toca "Llegué" cuando llegues, y "Salí" cuando te vayas.</span></p>
+      <span class="src">the app</span></li>
+  <li><p class="en">Each walk: "Despejado" (Cleared) or "Tratado" (Treated). Or "Sitio terminado" (Site done) marks the whole site in one tap.</p>
+      <p class="es"><button>🔊</button><span>Cada banqueta: "Despejado" o "Tratado". O "Sitio terminado" marca todo el sitio con un solo toque.</span></p>
+      <span class="src">the app</span></li>
+  <li><p class="en">Not sure which walk it is? Tap "Mapa". It shows that walk on the photo.</p>
+      <p class="es"><button>🔊</button><span>¿No sabes cuál banqueta es? Toca "Mapa". Te la enseña en la foto.</span></p>
+      <span class="src">the app</span></li>
+  <li><p class="en">Can't finish a walk (cars, locked gate)? Tap "Problema", write why, and take a photo.</p>
+      <p class="es"><button>🔊</button><span>¿No puedes terminar una banqueta, por carros o un portón cerrado? Toca "Problema", escribe por qué, y toma una foto.</span></p>
+      <span class="src">12/8 meeting</span></li>
+  <li><p class="en">Before you leave a site, fill in the "Tarjeta del sitio" (Site card): Paleado, bags of ice melt, buckets of sand, machine minutes.</p>
+      <p class="es"><button>🔊</button><span>Antes de irte del sitio, llena la "Tarjeta del sitio": paleado, bolsas de derretidor de hielo, cubetas de arena y los minutos de las máquinas.</span></p>
+      <span class="src">the app</span></li>
+  <li class="do"><p class="en">Everyone opens the app, finds their route, and taps through one site with the supervisor.</p>
+      <p class="es"><button>🔊</button><span>Todos abren la app, buscan su ruta, y practican un sitio con el supervisor.</span></p></li>
+</ul>
+</section>
+
+<section>
+<h2>3. Ice melt: only what the sheet says <small>Solo lo que dice la hoja</small></h2>
+<ul>
+  <li><p class="en">Shovel first. Skim it down to 1/4 to 1/2 inch, then put down ice melt or sand.</p>
+      <p class="es"><button>🔊</button><span>Primero palea. Deja solo un cuarto a media pulgada, y luego echa derretidor de hielo o arena.</span></p>
+      <span class="src">Storm checklist</span></li>
+  <li><p class="en">Use only the bags your route sheet says. Need more? Call your lead first, and write down exactly how many you used.</p>
+      <p class="es"><button>🔊</button><span>Usa solo las bolsas que dice tu hoja de ruta. ¿Necesitas más? Primero llama a tu líder, y anota exactamente cuántas usaste.</span></p>
+      <span class="src">Storm checklist</span></li>
+  <li><p class="en">Thin and even. No piles.</p>
+      <p class="es"><button>🔊</button><span>Delgado y parejo. Sin montones.</span></p>
+      <span class="src">Matt</span></li>
+  <li><p class="en">Never mix ice melt and sand in the same spreader.</p>
+      <p class="es"><button>🔊</button><span>Nunca mezcles derretidor de hielo y arena en la misma esparcidora.</span></p>
+      <span class="src">12/8 meeting</span></li>
+  <li><p class="en">Lime-green stripes on the map mean new concrete: sand only, no ice melt.</p>
+      <p class="es"><button>🔊</button><span>Rayas verde limón en el mapa son concreto nuevo: solo arena, nada de derretidor.</span></p>
+      <span class="src">the app</span></li>
+</ul>
+</section>
+
+<section>
+<h2>4. BuilderTrend <small>el reloj de horas</small></h2>
+<ul>
+  <li><p class="en">Clock in at the yard on "Travel".</p>
+      <p class="es"><button>🔊</button><span>Registra tu entrada en el patio con "Travel".</span></p>
+      <span class="src">Matt</span></li>
+  <li><p class="en">At each site, switch to that site. When you leave, switch back to "Travel".</p>
+      <p class="es"><button>🔊</button><span>En cada sitio, cambia a ese sitio. Cuando te vayas, cambia otra vez a "Travel".</span></p>
+      <span class="src">Matt</span></li>
+  <li><p class="en">Every minute is on a site or on Travel. No gaps.</p>
+      <p class="es"><button>🔊</button><span>Cada minuto va en un sitio o en "Travel". Sin huecos.</span></p>
+      <span class="src">Matt</span></li>
+  <li><p class="en">Clock out at the end of the shift. Check your hours are right before you go home.</p>
+      <p class="es"><button>🔊</button><span>Registra tu salida al terminar el turno. Revisa que tus horas estén bien antes de irte a casa.</span></p>
+      <span class="src">Storm checklist</span></li>
+  <li><p class="en">The Daily Log person: at every site, a photo of a ruler in the snow when you arrive, then a before and an after photo.</p>
+      <p class="es"><button>🔊</button><span>La persona del reporte diario: en cada sitio, una foto de la regla en la nieve al llegar, y luego una foto de antes y una de después.</span></p>
+      <span class="src">Storm checklist</span></li>
+  <li class="do"><p class="en">Everyone clocks in on Travel, switches to a site, and back, on their own phone.</p>
+      <p class="es"><button>🔊</button><span>Todos registran su entrada con "Travel", cambian a un sitio, y regresan a "Travel", en su propio teléfono.</span></p></li>
+</ul>
+</section>
+
+<section>
+<h2>5. Using your time <small>Usa bien tu tiempo</small></h2>
+<ul>
+  <li><p class="en">Go from site to site. Don't sit in the truck.</p>
+      <p class="es"><button>🔊</button><span>Ve de sitio en sitio. No te quedes sentado en la camioneta.</span></p>
+      <span class="src">Storm checklist</span></li>
+  <li><p class="en">Done early, or something stops you? Call your lead.</p>
+      <p class="es"><button>🔊</button><span>¿Terminaste antes, o algo te detiene? Llama a tu líder.</span></p>
+      <span class="src">Matt</span></li>
+  <li><p class="en">Leaving early? You find your own ride. The route keeps going.</p>
+      <p class="es"><button>🔊</button><span>¿Te vas antes? Tú consigues tu transporte. La ruta sigue.</span></p>
+      <span class="src">Storm checklist</span></li>
+  <li><p class="en">Someone hurt, or something damaged? If a life is in danger, call 911 first. Then call the supervisor right away. Take photos and note the time.</p>
+      <p class="es"><button>🔊</button><span>¿Alguien herido, o algo dañado? Si una vida está en peligro, primero llama al 9-1-1. Luego llama al supervisor de inmediato. Toma fotos y anota la hora.</span></p>
+      <span class="src">Storm checklist</span></li>
+</ul>
+</section>
+
+<section>
+<h2>6. What you need for a night on your route <small>Lo que necesitas para la noche</small></h2>
+<h3>On you</h3>
+<ul>
+  <li><p class="en">Safety vest on the whole shift.</p>
+      <p class="es"><button>🔊</button><span>El chaleco de seguridad puesto todo el turno.</span></p>
+      <span class="src">Matt</span></li>
+  <li><p class="en">Winter clothes, gloves, and boots that grip on ice.</p>
+      <p class="es"><button>🔊</button><span>Ropa de invierno, guantes, y botas que agarren en el hielo.</span></p>
+      <span class="src">Storm checklist</span></li>
+  <li><p class="en">Your phone charged, with Shovel Command signed in.</p>
+      <p class="es"><button>🔊</button><span>Tu teléfono cargado, con Shovel Command abierto.</span></p>
+      <span class="src">the app</span></li>
+  <li><p class="en">Anything else the supervisor adds: <span class="blank"></span></p>
+      <p class="es"><span>Otra cosa: <span class="blank"></span></span></p>
+      <span class="src check">Supervisor fills in</span></li>
+</ul>
+<h3>In the truck</h3>
+<ul>
+  <li><p class="en">First aid kit and warning cones.</p>
+      <p class="es"><button>🔊</button><span>Botiquín de primeros auxilios y conos de advertencia.</span></p>
+      <span class="src">Storm checklist</span></li>
+  <li><p class="en">The route sheet, and a ruler for the depth photo.</p>
+      <p class="es"><button>🔊</button><span>La hoja de ruta, y una regla para la foto de la nieve.</span></p>
+      <span class="src">Storm checklist</span></li>
+</ul>
+<h3>On the trailer</h3>
+<ul>
+  <li><p class="en">Shovels, spreaders, sand buckets and scoops, snowblower, fuel, and straps. Ice melt and sand for your route.</p>
+      <p class="es"><button>🔊</button><span>Palas, esparcidoras, cubetas y cucharones para la arena, sopladora de nieve, gasolina, y correas. Derretidor de hielo y arena para tu ruta.</span></p>
+      <span class="src">Storm checklist</span></li>
+</ul>
+</section>
+
+<!-- ========== YARD ========== -->
+<section>
+<h2>7. Pre-trip, before you leave the yard <small>Revisión antes de salir</small></h2>
+<ul>
+  <li><p class="en">Walk around the truck: lights, tires, wipers. Do the inspection in the app the supervisor shows you.</p>
+      <p class="es"><button>🔊</button><span>Rodea la camioneta: luces, llantas, limpiadores. Haz la inspección en la app que te enseña el supervisor.</span></p>
+      <span class="src">Storm checklist</span> <span class="src check">Supervisor: which app for trucks</span></li>
+  <li><p class="en">Snowrators and Bobcats: the pre-trip goes in Motive.</p>
+      <p class="es"><button>🔊</button><span>Snowrators y Bobcats: la revisión va en Motive.</span></p>
+      <span class="src">12/8 meeting</span></li>
+  <li><p class="en">Start and test every snowblower and Snowrator before you load it.</p>
+      <p class="es"><button>🔊</button><span>Arranca y prueba cada sopladora y cada Snowrator antes de cargarla.</span></p>
+      <span class="src">Storm checklist</span></li>
+  <li><p class="en">Something broken? Tell the supervisor before you leave. Snowblowers aren't in Motive, so tell your lead.</p>
+      <p class="es"><button>🔊</button><span>¿Algo roto? Avísale al supervisor antes de salir. Las sopladoras no están en Motive: avísale a tu líder.</span></p>
+      <span class="src">12/8 meeting</span></li>
+</ul>
+</section>
+
+<section>
+<h2>8. Hooking up the trailer <small>Enganchar el tráiler</small></h2>
+<ul>
+  <li><p class="en">Coupler all the way down on the ball. Latch closed, pin in.</p>
+      <p class="es"><button>🔊</button><span>El enganche bien abajo sobre la bola. El seguro cerrado, y el pasador puesto.</span></p>
+      <span class="src">Storm checklist (coupler)</span></li>
+  <li><p class="en">Safety chains crossed under the tongue, hooked to the truck.</p>
+      <p class="es"><button>🔊</button><span>Las cadenas de seguridad cruzadas debajo de la lanza, y enganchadas a la camioneta.</span></p>
+      <span class="src">Storm checklist (chains)</span></li>
+  <li><p class="en">Plug in the lights. With a partner, check the brake lights and turn signals.</p>
+      <p class="es"><button>🔊</button><span>Conecta las luces. Con un compañero, revisa las luces de freno y las direccionales.</span></p>
+      <span class="src">Storm checklist (wiring, lights)</span></li>
+  <li><p class="en">Jack all the way up.</p>
+      <p class="es"><button>🔊</button><span>Sube el gato hasta arriba.</span></p>
+      <span class="src check">standard practice: the supervisor shows on our trailers</span></li>
+  <li class="do"><p class="en">Every person hooks up and unhooks a trailer once.</p>
+      <p class="es"><button>🔊</button><span>Cada persona engancha y desengancha un tráiler una vez.</span></p></li>
+</ul>
+</section>
+
+<section>
+<h2>9. Tying down the equipment <small>Amarrar el equipo</small></h2>
+<ul>
+  <li><p class="en">Load the heavy things a little ahead of the axle, in the middle.</p>
+      <p class="es"><button>🔊</button><span>Pon lo pesado un poco adelante del eje, en el centro.</span></p>
+      <span class="src">Storm checklist (weight distributed)</span></li>
+  <li><p class="en">Each machine: four straps, one at each corner, hooked to the trailer's tie-down points.</p>
+      <p class="es"><button>🔊</button><span>Cada máquina: cuatro correas, una en cada esquina, enganchadas a los puntos de amarre del tráiler.</span></p>
+      <span class="src check">standard practice: the supervisor shows</span></li>
+  <li><p class="en">Strap the frame. Never over the handles or the controls.</p>
+      <p class="es"><button>🔊</button><span>Amarra el chasis. Nunca sobre los manubrios ni los controles.</span></p>
+      <span class="src check">standard practice: the supervisor shows</span></li>
+  <li><p class="en">Pull every strap tight. After a few minutes of driving, stop and check them.</p>
+      <p class="es"><button>🔊</button><span>Aprieta bien cada correa. Después de unos minutos de manejar, detente y revísalas.</span></p>
+      <span class="src check">standard practice</span></li>
+  <li><p class="en">Loose things (shovels, buckets, fuel) tied down or in a box.</p>
+      <p class="es"><button>🔊</button><span>Lo suelto, como palas, cubetas y gasolina, amarrado o en una caja.</span></p>
+      <span class="src">Storm checklist (load secured)</span></li>
+  <li class="do"><p class="en">Every person straps a snowblower down, and the supervisor checks it.</p>
+      <p class="es"><button>🔊</button><span>Cada persona amarra una sopladora, y el supervisor la revisa.</span></p></li>
+</ul>
+</section>
+
+<section>
+<h2>10. End of shift: putting things away <small>Al terminar: guardar todo</small></h2>
+<ul>
+  <li><p class="en">Equipment goes back in the connexes. Snowblowers live in the connex, not on the trucks.</p>
+      <p class="es"><button>🔊</button><span>El equipo regresa a los connex. Las sopladoras se guardan en el connex, no en las camionetas.</span></p>
+      <span class="src">Matt, 12/8 meeting</span></li>
+  <li><p class="en">Trailers go to their spot: <span class="blank"></span></p>
+      <p class="es"><button>🔊</button><span>Los tráileres van a su lugar, el que te enseña el supervisor.</span></p>
+      <span class="src check">Supervisor: the spot is not set yet</span></li>
+  <li><p class="en">Trash and empty ice melt bags out of the bed and the cab. Clean the hand tools.</p>
+      <p class="es"><button>🔊</button><span>Saca la basura y las bolsas vacías de la caja y de la cabina. Limpia las herramientas.</span></p>
+      <span class="src">Storm checklist</span></li>
+  <li><p class="en">Route sheet goes in the basket with today's date, in the red building.</p>
+      <p class="es"><button>🔊</button><span>La hoja de ruta va en la canasta con la fecha de hoy, en el edificio rojo.</span></p>
+      <span class="src">12/8 meeting</span></li>
+  <li><p class="en">Post-trip: anything broken or running low? Report it before you go home.</p>
+      <p class="es"><button>🔊</button><span>Revisión final: ¿algo roto, o algo que se está acabando? Repórtalo antes de irte a casa.</span></p>
+      <span class="src">Storm checklist</span></li>
+</ul>
+</section>
+
+<section>
+<h2>11. Truck care <small>Cuidar la camioneta</small></h2>
+<ul>
+  <li><p class="en">Ice melt eats trucks, most of all under the floor mats.</p>
+      <p class="es"><button>🔊</button><span>El derretidor de hielo destruye las camionetas, sobre todo debajo de los tapetes.</span></p>
+      <span class="src">12/8 meeting</span></li>
+  <li><p class="en">Every shift: clean inside, clean rims, rinse underneath.</p>
+      <p class="es"><button>🔊</button><span>Cada turno: limpia por dentro, limpia los rines, y enjuaga por debajo.</span></p>
+      <span class="src">12/8 meeting</span></li>
+  <li><p class="en">Take a before and an after photo of the cleaning.</p>
+      <p class="es"><button>🔊</button><span>Toma una foto de antes y una de después de la limpieza.</span></p>
+      <span class="src">12/8 meeting</span></li>
+  <li><p class="en">Leave it organized for the next crew.</p>
+      <p class="es"><button>🔊</button><span>Déjala ordenada para la siguiente cuadrilla.</span></p>
+      <span class="src">12/8 meeting</span></li>
+</ul>
+</section>
+
+<footer>Spanish: Mexican Spanish, tú. The app's own Spanish words are used for its buttons. Items marked in orange are for the supervisor to fill in or show.</footer>
+</main>
+<script>
+(function () {
+  var synth = window.speechSynthesis, voice = null, note = document.getElementById('voice');
+  function pick() {
+    if (!synth) return;
+    var vs = synth.getVoices();
+    voice = vs.find(function (v) { return /^es[-_]MX/i.test(v.lang); }) ||
+            vs.find(function (v) { return /^es[-_]US/i.test(v.lang); }) ||
+            vs.find(function (v) { return /^es/i.test(v.lang); }) || null;
+    note.textContent = voice ? '' : 'This phone has no Spanish voice installed, so 🔊 may read in English. The Spanish text is still here.';
+  }
+  if (!synth) { note.textContent = 'This browser cannot read aloud. The Spanish text is still here.'; }
+  else { pick(); synth.onvoiceschanged = pick; }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.es button');
+    if (!b || !synth) return;
+    var u = new SpeechSynthesisUtterance(b.nextElementSibling.textContent);
+    u.lang = voice ? voice.lang : 'es-MX';
+    if (voice) u.voice = voice;
+    u.rate = 0.8;
+    synth.cancel();
+    synth.speak(u);
+  });
+})();
+</script>
+</body>
+</html>
