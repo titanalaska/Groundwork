@@ -37,9 +37,17 @@
     .how, .es button, #voice { display: none; }
     h2 { background: none; color: #000; border-bottom: 2px solid #000; border-radius: 0; padding: 2px 0; break-after: avoid; }
     li { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; break-inside: avoid; padding: 4px 0; }
-    li .src { grid-column: 1 / -1; margin: 0; }
+    li .src { grid-column: 1 / -1; justify-self: start; margin: 0; }
     .es { margin: 0; }
     section { break-inside: auto; }
+  }
+  /* Big screen (smart board): larger type, English | Spanish side by side, as on paper. */
+  @media screen and (min-width: 1200px) {
+    body { font-size: clamp(24px, 1.55vw, 34px); }
+    main { max-width: 1800px; padding: 24px 40px; }
+    li { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; padding: 12px 12px; }
+    li .src { grid-column: 1 / -1; justify-self: start; margin: 0; }
+    .es { margin: 0; }
   }
 </style>
 </head>
